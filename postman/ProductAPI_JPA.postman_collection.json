@@ -1,0 +1,352 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "ProductAPI_JPA",
+		"description": "Bộ test tự động cho REST API quản lý Product (Spring Boot + JPA + H2). Base URL: http://localhost:8080",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "GET /products - Lấy danh sách",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response is an array\", function () {",
+							"    pm.expect(pm.response.json()).to.be.an('array');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/products",
+					"host": ["{{baseUrl}}"],
+					"path": ["products"]
+				}
+			}
+		},
+		{
+			"name": "POST /products - Tạo thành công",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+							"pm.test(\"Response has id\", () => pm.expect(pm.response.json()).to.have.property('id'));",
+							"pm.test(\"Name matches\", function () {",
+							"    pm.expect(pm.response.json().name).to.eql('But');",
+							"});",
+							"pm.collectionVariables.set('productId', pm.response.json().id);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"But\",\n    \"price\": 5000\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/products",
+					"host": ["{{baseUrl}}"],
+					"path": ["products"]
+				}
+			}
+		},
+		{
+			"name": "POST /products - Lỗi validation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"pm.test(\"Response has errors\", function () {",
+							"    pm.expect(pm.response.json()).to.have.property('errors');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"\",\n    \"price\": -100\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/products",
+					"host": ["{{baseUrl}}"],
+					"path": ["products"]
+				}
+			}
+		},
+		{
+			"name": "GET /products/{id} - Thành công",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has id\", function () {",
+							"    pm.expect(pm.response.json()).to.have.property('id');",
+							"});",
+							"pm.test(\"Id matches saved productId\", function () {",
+							"    pm.expect(pm.response.json().id).to.eql(parseInt(pm.collectionVariables.get('productId')));",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/products/{{productId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "{{productId}}"]
+				}
+			}
+		},
+		{
+			"name": "GET /products/{id} - Không tồn tại",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"pm.test(\"Response has message\", function () {",
+							"    pm.expect(pm.response.json()).to.have.property('message');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/products/999999",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "999999"]
+				}
+			}
+		},
+		{
+			"name": "PUT /products/{id} - Cập nhật toàn bộ",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has id\", function () {",
+							"    pm.expect(pm.response.json()).to.have.property('id');",
+							"});",
+							"pm.test(\"Name updated\", function () {",
+							"    pm.expect(pm.response.json().name).to.eql('But chi');",
+							"});",
+							"pm.test(\"Price updated\", function () {",
+							"    pm.expect(pm.response.json().price).to.eql(7000);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"But chi\",\n    \"price\": 7000\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/products/{{productId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "{{productId}}"]
+				}
+			}
+		},
+		{
+			"name": "PUT /products/{id} - Không tồn tại",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Sach\",\n    \"price\": 30000\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/products/999999",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "999999"]
+				}
+			}
+		},
+		{
+			"name": "PATCH /products/{id} - Sửa giá",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has id\", function () {",
+							"    pm.expect(pm.response.json()).to.have.property('id');",
+							"});",
+							"pm.test(\"Price updated to 12000\", function () {",
+							"    pm.expect(pm.response.json().price).to.eql(12000);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"price\": 12000\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/products/{{productId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "{{productId}}"]
+				}
+			}
+		},
+		{
+			"name": "DELETE /products/{id} - Thành công",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 204\", function () {",
+							"    pm.response.to.have.status(204);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/products/{{productId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "{{productId}}"]
+				}
+			}
+		},
+		{
+			"name": "DELETE /products/{id} - Không tồn tại",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/products/999999",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "999999"]
+				}
+			}
+		},
+		{
+			"name": "GET /products/{id} - Sau khi DELETE (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/products/{{productId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["products", "{{productId}}"]
+				}
+			}
+		}
+	],
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "productId", "value": "" }
+	]
+}
